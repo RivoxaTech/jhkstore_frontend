@@ -4,8 +4,8 @@ import { site } from '~/config/site'
 import type { Banner, Paginated, ProductCard } from '~/types'
 
 /**
- * Home: hero, trust bar, "Our Collection" (the most popular products; more than 12 = the first 12 and a "View all" button), a Featured section
- * (only when the shop has more products than the list shows) and the gift banner.
+ * Home: hero, trust bar, a Featured section "Our Favourites" (only when the shop has more products than the list shows), "Our Collection"
+ * (the most popular products; more than 12 = the first 12 and a "View all" button) and the gift banner.
  * Everything is fetched at build time and baked into the HTML; the page asks for fresh prices once it is shown (and not again within a minute).
  * Only what the page shows is fetched: the first 12 products and their total, not the whole catalogue.
  */
@@ -55,7 +55,12 @@ useSeo(() => ({
     <HeroSection :banners="data?.hero ?? []" />
     <TrustBar />
 
-    <section class="container-page pt-14 sm:pt-16" aria-labelledby="collection-title" data-testid="collection">
+    <section v-if="featured.length" class="container-page pt-14 sm:pt-16" aria-labelledby="featured-title" data-testid="featured">
+      <SectionHeading id="featured-title" label="Featured" title="Our *Favourites*" subtitle="Hand-picked by our team." as="h2" />
+      <div class="mt-9"><LazyProductGrid :products="featured" hydrate-on-visible /></div>
+    </section>
+
+    <section class="container-page" :class="featured.length ? 'pt-16' : 'pt-14 sm:pt-16'" aria-labelledby="collection-title" data-testid="collection">
       <SectionHeading id="collection-title" :label="site.collection.label" :title="title" :subtitle="site.collection.subtitle" as="h2" />
       <div class="mt-9">
         <ErrorState v-if="error && !all.length" :message="apiFailure(error).message" @retry="refresh()" />
@@ -65,11 +70,6 @@ useSeo(() => ({
           <NuxtLink to="/shop" class="btn btn-primary btn-lg" data-testid="view-all">View all products <ArrowRight :size="18" /></NuxtLink>
         </div>
       </div>
-    </section>
-
-    <section v-if="featured.length" class="container-page pt-16" aria-labelledby="featured-title" data-testid="featured">
-      <SectionHeading id="featured-title" label="Featured" title="Our *Favourites*" subtitle="Hand-picked by our team." as="h2" />
-      <div class="mt-9"><LazyProductGrid :products="featured" hydrate-on-visible /></div>
     </section>
 
     <!-- the gift strip is a banner of the admin panel (home_secondary): no banner, no strip -->

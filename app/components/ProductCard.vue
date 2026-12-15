@@ -3,8 +3,8 @@ import { ShoppingCart, LoaderCircle } from '@lucide/vue'
 import type { ProductCard } from '~/types'
 
 /**
- * One product in a list. A fixed-ratio picture with its real width / height (no layout shift), the name, a ONE-line description (the whole text is on the
- * product page; no star ratings),
+ * One product in a list. A fixed-ratio picture with its real width / height (no layout shift), the name (one line on a wide card, two on a narrow one), a
+ * TWO-line description (the whole text is on the product page; no star ratings; both blocks keep their height so prices line up across a row),
  * the price (what one unit costs now; the old price struck through and a label when there is a discount) and the "Add to Cart" pill.
  * A product with one option is added straight away; a product with several options opens its page to choose.
  */
@@ -47,8 +47,8 @@ async function addToCart() {
     </NuxtLink>
 
     <div class="@container flex flex-1 flex-col p-3 sm:p-3.5">
-      <h3 class="text-[13.5px] font-semibold leading-snug"><NuxtLink :to="href" class="hover:text-primary-dark">{{ product.name }}</NuxtLink></h3>
-      <p class="clamp-1 mt-1 min-h-[1.2rem] text-[12px] leading-[1.2rem] text-muted" data-testid="card-description">{{ product.short_description }}</p>
+      <h3 class="card-name text-[13.5px] font-semibold"><NuxtLink :to="href" :title="product.name" class="hover:text-primary-dark">{{ product.name }}</NuxtLink></h3>
+      <p class="card-desc mt-1 text-[12px] text-muted" data-testid="card-description">{{ product.short_description }}</p>
 
       <!-- the old price (light, struck through) FIRST, then the price to pay: on a card wide enough (a container query on the card, not on the screen) they share
            ONE line; on a narrow card (two per row on a phone) the old price sits above the price -->
@@ -73,3 +73,24 @@ async function addToCart() {
     </div>
   </article>
 </template>
+
+<style scoped>
+/*
+  Fixed text blocks, so the price and the button sit at the same height on every card of a row (a short name or description does not pull the price up).
+  Wide card (the same 225px container query as the prices below): the name is ONE line, cut with "...".
+  Narrow card (two per row on a phone): the name may take TWO lines, and its two lines are always reserved.
+  The description is always TWO lines, cut with "...", and its two lines are always reserved.
+*/
+.card-name,
+.card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-name { -webkit-line-clamp: 2; line-height: 1.25rem; min-height: 2.5rem; }
+.card-desc { -webkit-line-clamp: 2; line-height: 1.2rem; min-height: 2.4rem; }
+@container (min-width: 225px) {
+  .card-name { -webkit-line-clamp: 1; min-height: 1.25rem; }
+}
+</style>
