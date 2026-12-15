@@ -47,8 +47,11 @@ async function addToCart() {
     </NuxtLink>
 
     <div class="@container flex flex-1 flex-col p-3 sm:p-3.5">
-      <h3 class="card-name text-[13.5px] font-semibold"><NuxtLink :to="href" :title="product.name" class="hover:text-primary-dark">{{ product.name }}</NuxtLink></h3>
-      <p class="card-desc mt-1 text-[12px] text-muted" data-testid="card-description">{{ product.short_description }}</p>
+      <!-- name + description are one block with a fixed height: the description follows the name straight away, and the price below stays at the same height on every card -->
+      <div class="card-text">
+        <h3 class="card-name text-[13.5px] font-semibold"><NuxtLink :to="href" :title="product.name" class="hover:text-primary-dark">{{ product.name }}</NuxtLink></h3>
+        <p class="card-desc mt-1 text-[11.5px] text-muted/65" data-testid="card-description">{{ product.short_description }}</p>
+      </div>
 
       <!-- the old price (light, struck through) FIRST, then the price to pay: on a card wide enough (a container query on the card, not on the screen) they share
            ONE line; on a narrow card (two per row on a phone) the old price sits above the price -->
@@ -76,10 +79,12 @@ async function addToCart() {
 
 <style scoped>
 /*
-  Fixed text blocks, so the price and the button sit at the same height on every card of a row (a short name or description does not pull the price up).
-  Wide card (the same 225px container query as the prices below): the name is ONE line, cut with "...".
-  Narrow card (two per row on a phone): the name may take TWO lines, and its two lines are always reserved.
-  The description is always TWO lines, cut with "...", and its two lines are always reserved.
+  The name and the description are ONE block (.card-text) whose height is fixed, so the price and the button sit at the same height on every card of a
+  row, while the description still follows the name straight away (a one-line name leaves the spare room BELOW the description, not between the two).
+  Wide card (the same 225px container query as the prices below): the name is ONE line that is filled to the edge and cut with "..." (a long word
+  appears half, not pushed away).
+  Narrow card (two per row on a phone): the name may take TWO lines.
+  The description is at most TWO lines, cut with "...".
 */
 .card-name,
 .card-desc {
@@ -88,9 +93,13 @@ async function addToCart() {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.card-name { -webkit-line-clamp: 2; line-height: 1.25rem; min-height: 2.5rem; }
-.card-desc { -webkit-line-clamp: 2; line-height: 1.2rem; min-height: 2.4rem; }
+.card-name { -webkit-line-clamp: 2; line-height: 1.25rem; }
+.card-desc { -webkit-line-clamp: 2; line-height: 1.15rem; }
+/* 2 name lines + the gap + 2 description lines */
+.card-text { min-height: 5.05rem; }
 @container (min-width: 225px) {
-  .card-name { -webkit-line-clamp: 1; min-height: 1.25rem; }
+  .card-name { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  /* 1 name line + the gap + 2 description lines */
+  .card-text { min-height: 3.8rem; }
 }
 </style>

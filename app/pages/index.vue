@@ -57,7 +57,7 @@ useSeo(() => ({
 
     <section v-if="featured.length" class="container-page pt-14 sm:pt-16" aria-labelledby="featured-title" data-testid="featured">
       <SectionHeading id="featured-title" label="Featured" title="Our *Favourites*" subtitle="Hand-picked by our team." as="h2" />
-      <div class="mt-9"><LazyProductGrid :products="featured" hydrate-on-visible /></div>
+      <div class="mt-9"><LazyProductGrid :products="featured" toggle hydrate-on-visible /></div>
     </section>
 
     <section class="container-page" :class="featured.length ? 'pt-16' : 'pt-14 sm:pt-16'" aria-labelledby="collection-title" data-testid="collection">
